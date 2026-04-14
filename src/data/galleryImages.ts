@@ -1,85 +1,82 @@
 /**
  * ============================================================
- *  GALERIA DE OBRAS — Configuração centralizada das imagens
+ *  GALERIA DE OBRAS - Configuracao centralizada das imagens
  * ============================================================
  *
- * 📌 COMO ADICIONAR NOVAS IMAGENS:
+ * COMO ADICIONAR NOVAS IMAGENS:
  *
- *  1. Coloque o arquivo de imagem na pasta:
- *       /public/images/nome-do-arquivo.jpg
+ * 1. Coloque o arquivo em /public/images/
+ * 2. Adicione o caminho no array `obras` abaixo seguindo o mesmo padrao
+ * 3. O restante da galeria usa esse array automaticamente
  *
- *  2. Adicione uma nova entrada no array abaixo seguindo o padrão:
- *       { src: '/images/nome-do-arquivo.jpg', alt: 'Descrição da obra' }
+ * Exemplo:
+ * '/images/obra44.jpeg'
  *
- *  ⚠️  Use sempre o caminho começando com '/images/' (sem '/public/').
- *      No Vite, arquivos em /public são servidos diretamente da raiz.
- *
- * ============================================================
- *
- * 💡 EXEMPLO com imagem local:
- *
- *    { src: '/images/terraplanagem-manaus.jpg', alt: 'Terraplanagem em Manaus' },
- *
- * ============================================================
+ * IMPORTANTE:
+ * Use sempre o caminho comecando em '/images/'.
+ * No Vite, arquivos em /public sao servidos diretamente da raiz.
  */
 
 export interface GalleryImage {
-  /** Caminho da imagem — use '/images/nome-do-arquivo.jpg' para fotos locais */
   src: string;
-  /** Texto alternativo exibido por leitores de tela (acessibilidade) */
   alt: string;
 }
 
 /**
- * Array principal da Galeria de Obras.
+ * Array base da galeria.
  *
- * Adicione ou remova entradas aqui para controlar quais imagens aparecem
- * na seção "Galeria de Obras" da página Maquinário & Obras.
- *
- * Para usar imagens locais, substitua as URLs externas por:
- *   '/images/nome-do-arquivo.jpg'
- * e coloque o arquivo em /public/images/
+ * Adicione novas imagens aqui no futuro para alimentar:
+ * - a grade rotativa da secao principal
+ * - a visualizacao completa acionada pelo botao "Ver todas as obras"
+ * - a navegacao da lightbox (anterior/proxima)
  */
-export const galleryImages: GalleryImage[] = [
-  // ─── Adicione suas fotos de obras abaixo ───────────────────────
-  // Exemplo com imagem local:
-  // { src: '/images/obra-01.jpg', alt: 'Obra 1 — Terraplanagem' },
+export const obras = [
+  '/images/obra.jpeg',
+  '/images/obra1.jpeg',
+  '/images/obra2.jpeg',
+  '/images/obra3.jpeg',
+  '/images/obra4.jpeg',
+  '/images/obra5.jpeg',
+  '/images/obra6.jpeg',
+  '/images/obra7.jpeg',
+  '/images/obra8.jpeg',
+  '/images/obra9.jpeg',
+  '/images/obra10.jpeg',
+  '/images/obra11.jpeg',
+  '/images/obra12.jpeg',
+  '/images/obra13.jpeg',
+  '/images/obra14.jpeg',
+  '/images/obra15.jpeg',
+  '/images/obra16.jpeg',
+  '/images/obra17.jpeg',
+  '/images/obra18.jpeg',
+  '/images/obra19.jpeg',
+  '/images/obra20.jpeg',
+  '/images/obra21.jpeg',
+  '/images/obra22.jpeg',
+  '/images/obra23.jpeg',
+  '/images/obra24.jpeg',
+  '/images/obra25.jpeg',
+  '/images/obra26.jpeg',
+  '/images/obra27.jpeg',
+  '/images/obra28.jpeg',
+  '/images/obra29.jpeg',
+  '/images/obra30.jpeg',
+  '/images/obra31.jpeg',
+  '/images/obra32.jpeg',
+  '/images/obra33.jpeg',
+  '/images/obra34.jpeg',
+  '/images/obra35.jpeg',
+  '/images/obra36.jpeg',
+  '/images/obra37.jpeg',
+  '/images/obra38.jpeg',
+  '/images/obra39.jpeg',
+  '/images/obra41.jpeg',
+  '/images/obra42.jpeg',
+  '/images/obra43.jpeg',
+] as const;
 
-  // ─── Imagens atuais (substitua pelos seus arquivos locais) ──────
-  {
-    src: '/images/imagen1.jpeg',
-    alt: 'Obra 1',
-  },
-  {
-    src: '/images/imagen2.jpeg',
-    alt: 'Obra 2',
-  },
-  {
-    src: '/images/imagen3.jpeg',
-    alt: 'Obra 3',
-  },
-  {
-    src: '/images/imagen4.jpeg',
-    alt: 'Obra 4',
-  },
-  {
-    src: '/images/imagen5.jpeg',
-    alt: 'Obra 5',
-  },
-  {
-    src: '/images/imagen6.jpeg',
-    alt: 'Obra 6',
-  },
-  {
-    src: '/images/imagen7.jpg',
-    alt: 'Obra 7',
-  },
-  {
-    src: '/images/imagen8.jpg',
-    alt: 'Obra 8',
-  },
-  {
-    src: '/images/imagen9.jpg',
-    alt: 'Obra 9',
-  },
-];
+export const galleryImages: GalleryImage[] = obras.map((src, index) => ({
+  src,
+  alt: `Obra ${index + 1}`,
+}));

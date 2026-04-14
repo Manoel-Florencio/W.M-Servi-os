@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Mountain, Truck, Building2, Wrench, Eye } from 'lucide-react';
+import { ArrowRight, Mountain, Truck, Building2, Wrench, Eye, Grid2x2, X } from 'lucide-react';
 import Lightbox from '../components/Lightbox';
 // Imagens da Galeria de Obras — edite src/data/galleryImages.ts para gerenciar fotos
 import { galleryImages } from '../data/galleryImages';
@@ -23,6 +23,15 @@ export default function Machinery({ onNavigate }: MachineryProps) {
   const sectionsRef = useRef<HTMLDivElement>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [galleryStart, setGalleryStart] = useState(0);
+  const [isGalleryVisible, setIsGalleryVisible] = useState(true);
+  const [showAllWorks, setShowAllWorks] = useState(false);
+
+  // Ajuste aqui quantas imagens aparecem ao mesmo tempo na secao principal.
+  const visibleGalleryCount = 6;
+  // Ajuste aqui o tempo da rotacao automatica (em milissegundos).
+  const galleryRotationInterval = 7000;
+  const galleryFadeDuration = 450;
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -48,6 +57,31 @@ export default function Machinery({ onNavigate }: MachineryProps) {
     setLightboxIndex(i);
     setLightboxOpen(true);
   };
+
+  useEffect(() => {
+    if (galleryImages.length <= visibleGalleryCount) {
+      return undefined;
+    }
+
+    const interval = window.setInterval(() => {
+      setIsGalleryVisible(false);
+
+      window.setTimeout(() => {
+        setGalleryStart((prev) => (prev + visibleGalleryCount) % galleryImages.length);
+        setIsGalleryVisible(true);
+      }, galleryFadeDuration);
+    }, galleryRotationInterval);
+
+    return () => window.clearInterval(interval);
+  }, [galleryFadeDuration, galleryRotationInterval, visibleGalleryCount]);
+
+  const visibleGalleryImages = Array.from({ length: Math.min(visibleGalleryCount, galleryImages.length) }, (_, index) => {
+    const realIndex = (galleryStart + index) % galleryImages.length;
+    return {
+      ...galleryImages[realIndex],
+      index: realIndex,
+    };
+  });
 
   const navigateTo = (page: Page) => {
     onNavigate(page);
@@ -147,27 +181,94 @@ export default function Machinery({ onNavigate }: MachineryProps) {
             </p>
             <h2 className="animate-fade-up delay-100 section-title">Galeria de Obras</h2>
             <p className="animate-fade-up delay-200 text-zinc-500 text-sm mt-3">
-              Clique nas imagens para ampliar
+              Exibindo {visibleGalleryImages.length} de {galleryImages.length} imagens por vez. Clique para ampliar ou abra a galeria completa.
             </p>
           </div>
 
-          <div className="masonry-grid animate-fade-up delay-100">
-            {galleryImages.map((img, i) => (
+          <div className={`gallery-spotlight-grid animate-fade-up delay-100 ${isGalleryVisible ? 'is-visible' : 'is-hidden'}`}>
+            {visibleGalleryImages.map((img) => (
               <div
-                key={i}
-                className="masonry-item relative group cursor-pointer overflow-hidden rounded-sm"
-                onClick={() => openLightbox(i)}
+                key={`${img.src}-${img.index}`}
+                className="gallery-spotlight-card relative group cursor-pointer overflow-hidden rounded-sm"
+                onClick={() => openLightbox(img.index)}
               >
                 <img
                   src={img.src}
                   alt={img.alt}
-                  className="w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-300 flex items-center justify-center">
                   <Eye size={24} className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 </div>
               </div>
             ))}
+          </div>
+
+          <div className="animate-fade-up delay-200 mt-10 flex flex-col items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setShowAllWorks((prev) => !prev)}
+              className="btn-outline"
+              aria-expanded={showAllWorks}
+              aria-controls="todas-as-obras"
+            >
+              {showAllWorks ? <X size={16} /> : <Grid2x2 size={16} />}
+              Ver todas as obras
+            </button>
+            <p className="text-zinc-600 text-xs text-center max-w-xl">
+              A grade acima mostra so uma parte da galeria para manter a pagina leve; o botao abre a visualizacao completa logo abaixo.
+            </p>
+          </div>
+
+          <div
+            id="todas-as-obras"
+            className={`all-works-panel ${showAllWorks ? 'is-open' : ''}`}
+            aria-hidden={!showAllWorks}
+          >
+            <div className="all-works-panel-inner">
+              <div className="flex items-center justify-between gap-4 mb-6">
+                <div>
+                  <h3 className="text-white font-black text-2xl" style={{ fontFamily: 'Montserrat, sans-serif' }}>
+                    Todas as obras
+                  </h3>
+                  <p className="text-zinc-500 text-sm mt-1">
+                    Visualizacao completa com {galleryImages.length} imagens.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAllWorks(false)}
+                  className="text-zinc-400 hover:text-yellow-400 transition-colors bg-zinc-900 border border-zinc-800 rounded-sm p-3"
+                  aria-label="Fechar galeria completa"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="all-works-grid">
+                {galleryImages.map((img, i) => (
+                  <button
+                    key={img.src}
+                    type="button"
+                    className="all-works-card relative group overflow-hidden rounded-sm text-left"
+                    onClick={() => openLightbox(i)}
+                  >
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/45 transition-all duration-300 flex items-center justify-center">
+                      <Eye size={22} className="text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
